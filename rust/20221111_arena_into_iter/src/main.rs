@@ -50,10 +50,6 @@ impl From<&str> for RispAtom {
     }
 }
 
-impl From<i64> for Cell {
-    
-}
-
 impl Display for Cell {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {

@@ -100,65 +100,30 @@ impl RispExp {
         }
     }
 
-    pub fn iter(&self) -> RispExpIter {
+    pub fn into_iter(&self) -> RispExpIntoIter {
         match self {
             RispExp::Atom(_) => panic!(),
-            RispExp::Cons{car, cdr} => RispExpIter {
-                car: Some(car),
-                cdr: Some(cdr),
-                tmp: None,
+            RispExp::Cons{car, cdr} => RispExpIntoIter {
+                car: Some(car.clone()),
+                cdr: Some(cdr.clone()),
             }
         }
     }
-
-    // pub fn into_iter(&self) -> RispExpIntoIter {
-    //     match self {
-    //         RispExp::Atom(_) => panic!(),
-    //         RispExp::Cons{car, cdr} => RispExpIntoIter {
-    //             car: Some(car.clone()),
-    //             cdr: Some(cdr.clone()),
-    //         }
-    //     }
-    // }
 }
 
-// pub struct RispExpIntoIter {car: Option<RispExpRef>, cdr: Option<RispExpRef>}
+pub struct RispExpIntoIter {car: Option<RispExpRef>, cdr: Option<RispExpRef>}
 
-// impl Iterator for RispExpIntoIter {
-//     type Item = RispExpRef;
-
-//     fn next(&mut self) -> Option<Self::Item> {
-//         if let Some(car_val) = self.car.take() {
-//             if let Some(cdr_val) = self.cdr.take() {
-//                 match &*cdr_val.borrow() {
-//                     RispExp::Atom(..) => (),
-//                     RispExp::Cons{car, cdr} => {
-//                         self.car = Some(car.clone());
-//                         self.cdr = Some(cdr.clone());
-//                     }
-//                 };
-//             }
-//             Some(car_val)
-//         } else {
-//             None
-//         }
-//     }
-// }
-
-pub struct RispExpIter<'a> {car: Option<&'a RispExpRef>, cdr: Option<&'a RispExpRef>, tmp: Option<RispExpRef>}
-
-impl<'a> Iterator for RispExpIter<'a> {
-    type Item = &'a RispExpRef;
+impl Iterator for RispExpIntoIter {
+    type Item = RispExpRef;
 
     fn next(&mut self) -> Option<Self::Item> {
         if let Some(car_val) = self.car.take() {
             if let Some(cdr_val) = self.cdr.take() {
-                self.tmp = Some(cdr_val.clone());
-                match &*self.tmp.as_ref().unwrap().borrow() {
+                match &*cdr_val.borrow() {
                     RispExp::Atom(..) => (),
                     RispExp::Cons{car, cdr} => {
-                        self.car = Some(car);
-                        self.cdr = Some(cdr);
+                        self.car = Some(car.clone());
+                        self.cdr = Some(cdr.clone());
                     }
                 };
             }
