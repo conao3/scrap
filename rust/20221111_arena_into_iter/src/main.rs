@@ -1,4 +1,8 @@
-use std::{rc::{Weak, Rc}, cell::RefCell, fmt::Display};
+use std::{
+    cell::RefCell,
+    fmt::Display,
+    rc::{Rc, Weak},
+};
 
 type RispExpRef = Option<Weak<RefCell<Cell>>>;
 type RispExpRefStrong = Option<Rc<RefCell<Cell>>>;
@@ -53,22 +57,34 @@ impl From<&str> for RispAtom {
 impl Display for Cell {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Cell { car: Some(car), cdr: Some(cdr) } => {
+            Cell {
+                car: Some(car),
+                cdr: Some(cdr),
+            } => {
                 let car_ptr = car.upgrade().unwrap();
                 let cdr_ptr = cdr.upgrade().unwrap();
                 let car_ref = car_ptr.borrow();
                 let cdr_ref = cdr_ptr.borrow();
                 write!(f, "({} . {})", car_ref, cdr_ref)
-            },
-            Cell { car: Some(car), cdr: None } => {
+            }
+            Cell {
+                car: Some(car),
+                cdr: None,
+            } => {
                 let car_ptr = car.upgrade().unwrap();
                 let car_ref = car_ptr.borrow();
                 write!(f, "{}", car_ref)
-            },
-            Cell { car: None, cdr: Some(..) } => {
+            }
+            Cell {
+                car: None,
+                cdr: Some(..),
+            } => {
                 unreachable!("cdr without car");
-            },
-            Cell { car: None, cdr: None } => write!(f, "nil"),
+            }
+            Cell {
+                car: None,
+                cdr: None,
+            } => write!(f, "nil"),
         }
     }
 }
@@ -80,7 +96,7 @@ impl Display for RispExp {
                 let exp_ptr = exp.upgrade().unwrap();
                 let exp_ref = exp_ptr.borrow();
                 write!(f, "{}", exp_ref)
-            },
+            }
             None => write!(f, "nil"),
         }
     }
@@ -91,9 +107,7 @@ impl RispExp {
         RispExp(None)
     }
 
-    fn cons(&mut self, car: RispExpRef) {
-
-    }
+    fn cons(&mut self, car: RispExpRef) {}
 }
 
 fn main() {

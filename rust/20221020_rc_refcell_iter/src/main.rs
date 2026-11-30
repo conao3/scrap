@@ -1,4 +1,4 @@
-use std::{rc::Rc, cell::RefCell, fmt::Display};
+use std::{cell::RefCell, fmt::Display, rc::Rc};
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum RispAtom {
@@ -32,29 +32,28 @@ type RispExpRef = Rc<RefCell<RispExp>>;
 #[derive(Debug, PartialEq, Eq)]
 pub enum RispExp {
     Atom(RispAtom),
-    Cons{
-        car: RispExpRef,
-        cdr: RispExpRef,
-    },
+    Cons { car: RispExpRef, cdr: RispExpRef },
 }
 
 impl Display for RispExp {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             RispExp::Atom(a) => write!(f, "{}", a),
-            RispExp::Cons{car, cdr} => {
+            RispExp::Cons { car, cdr } => {
                 write!(f, "({} . {})", car.borrow(), cdr.borrow())
             }
         }
     }
 }
 
-impl<T> From<T> for RispExp where T: Into<RispAtom> {
+impl<T> From<T> for RispExp
+where
+    T: Into<RispAtom>,
+{
     fn from(t: T) -> Self {
         RispExp::Atom(t.into())
     }
 }
-
 
 impl RispExp {
     pub fn atom<T>(a: T) -> RispExpRef
@@ -64,9 +63,8 @@ impl RispExp {
         Rc::new(RefCell::new(RispExp::Atom(a.into())))
     }
 
-    pub fn cons(car: &RispExpRef, cdr: &RispExpRef) -> RispExpRef
-    {
-        Rc::new(RefCell::new(RispExp::Cons{
+    pub fn cons(car: &RispExpRef, cdr: &RispExpRef) -> RispExpRef {
+        Rc::new(RefCell::new(RispExp::Cons {
             car: car.clone(),
             cdr: cdr.clone(),
         }))
@@ -75,43 +73,46 @@ impl RispExp {
     pub fn car(&self) -> anyhow::Result<RispExpRef> {
         match self {
             RispExp::Atom(_) => anyhow::bail!("car of atom"),
-            RispExp::Cons{car, ..} => Ok(car.clone()),
+            RispExp::Cons { car, .. } => Ok(car.clone()),
         }
     }
 
     pub fn car_ref(&self) -> anyhow::Result<&RispExpRef> {
         match self {
             RispExp::Atom(_) => anyhow::bail!("car of atom"),
-            RispExp::Cons{car, ..} => Ok(car),
+            RispExp::Cons { car, .. } => Ok(car),
         }
     }
 
     pub fn cdr(&self) -> anyhow::Result<RispExpRef> {
         match self {
             RispExp::Atom(_) => anyhow::bail!("cdr of atom"),
-            RispExp::Cons{cdr, ..} => Ok(cdr.clone()),
+            RispExp::Cons { cdr, .. } => Ok(cdr.clone()),
         }
     }
 
     pub fn cdr_ref(&self) -> anyhow::Result<&RispExpRef> {
         match self {
             RispExp::Atom(_) => anyhow::bail!("cdr of atom"),
-            RispExp::Cons{cdr, ..} => Ok(cdr),
+            RispExp::Cons { cdr, .. } => Ok(cdr),
         }
     }
 
     pub fn into_iter(&self) -> RispExpIntoIter {
         match self {
             RispExp::Atom(_) => panic!(),
-            RispExp::Cons{car, cdr} => RispExpIntoIter {
+            RispExp::Cons { car, cdr } => RispExpIntoIter {
                 car: Some(car.clone()),
                 cdr: Some(cdr.clone()),
-            }
+            },
         }
     }
 }
 
-pub struct RispExpIntoIter {car: Option<RispExpRef>, cdr: Option<RispExpRef>}
+pub struct RispExpIntoIter {
+    car: Option<RispExpRef>,
+    cdr: Option<RispExpRef>,
+}
 
 impl Iterator for RispExpIntoIter {
     type Item = RispExpRef;
@@ -121,7 +122,7 @@ impl Iterator for RispExpIntoIter {
             if let Some(cdr_val) = self.cdr.take() {
                 match &*cdr_val.borrow() {
                     RispExp::Atom(..) => (),
-                    RispExp::Cons{car, cdr} => {
+                    RispExp::Cons { car, cdr } => {
                         self.car = Some(car.clone());
                         self.cdr = Some(cdr.clone());
                     }

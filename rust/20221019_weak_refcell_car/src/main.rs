@@ -1,4 +1,4 @@
-use std::{rc::Rc, rc::Weak, cell::RefCell, fmt::Display};
+use std::{cell::RefCell, fmt::Display, rc::Rc, rc::Weak};
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum RispAtom {
@@ -30,7 +30,7 @@ impl From<&str> for RispAtom {
 #[derive(Debug)]
 pub enum RispExp {
     Atom(RispAtom),
-    Cons{
+    Cons {
         car: Weak<RefCell<RispExp>>,
         cdr: Weak<RefCell<RispExp>>,
     },
@@ -40,7 +40,10 @@ impl Display for RispExp {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             RispExp::Atom(a) => write!(f, "{}", a),
-            RispExp::Cons{car: car_, cdr: cdr_} => {
+            RispExp::Cons {
+                car: car_,
+                cdr: cdr_,
+            } => {
                 let car = car_.upgrade().unwrap();
                 let cdr = cdr_.upgrade().unwrap();
                 let msg = format!("({} . {})", car.borrow(), cdr.borrow());
@@ -50,7 +53,10 @@ impl Display for RispExp {
     }
 }
 
-impl<T> From<T> for RispExp where T: Into<RispAtom> {
+impl<T> From<T> for RispExp
+where
+    T: Into<RispAtom>,
+{
     fn from(t: T) -> Self {
         RispExp::Atom(t.into())
     }
@@ -71,7 +77,7 @@ impl RispExp {
     {
         let car = Rc::new(RefCell::new(car.into()));
         let cdr = Rc::new(RefCell::new(cdr.into()));
-        RispExp::Cons{
+        RispExp::Cons {
             car: Rc::downgrade(&car),
             cdr: Rc::downgrade(&cdr),
         }
@@ -80,11 +86,10 @@ impl RispExp {
     pub fn car(&self) -> anyhow::Result<Rc<RefCell<RispExp>>> {
         match self {
             RispExp::Atom(_) => anyhow::bail!("car of atom"),
-            RispExp::Cons{car, ..} => Ok(car.upgrade().unwrap()),
+            RispExp::Cons { car, .. } => Ok(car.upgrade().unwrap()),
         }
     }
 }
-
 
 fn main() -> anyhow::Result<()> {
     println!("Hello, world!");

@@ -54,7 +54,7 @@ impl Iterator for IntoIter {
     fn next(&mut self) -> Option<Self::Item> {
         let cur = &mut self.0;
         cur.0.take().map(|node| {
-            self.0.0 = node.next;
+            self.0 .0 = node.next;
             node.val
         })
     }

@@ -1,4 +1,8 @@
-use std::{rc::{Rc, Weak}, cell::RefCell, fmt::Display};
+use std::{
+    cell::RefCell,
+    fmt::Display,
+    rc::{Rc, Weak},
+};
 
 type RispExpRef = Weak<RefCell<RispExp>>;
 type RispExpRefStrong = Rc<RefCell<RispExp>>;
@@ -47,24 +51,29 @@ impl From<&str> for RispAtom {
 #[derive(Debug)]
 pub enum RispExp {
     Atom(RispAtom),
-    Cons{
-        car: RispExpRef,
-        cdr: RispExpRef,
-    },
+    Cons { car: RispExpRef, cdr: RispExpRef },
 }
 
 impl Display for RispExp {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             RispExp::Atom(a) => write!(f, "{}", a),
-            RispExp::Cons{car, cdr} => {
-                write!(f, "({} . {})", car.upgrade().unwrap().borrow(), cdr.upgrade().unwrap().borrow())
+            RispExp::Cons { car, cdr } => {
+                write!(
+                    f,
+                    "({} . {})",
+                    car.upgrade().unwrap().borrow(),
+                    cdr.upgrade().unwrap().borrow()
+                )
             }
         }
     }
 }
 
-impl<T> From<T> for RispExp where T: Into<RispAtom> {
+impl<T> From<T> for RispExp
+where
+    T: Into<RispAtom>,
+{
     fn from(t: T) -> Self {
         RispExp::Atom(t.into())
     }
@@ -72,7 +81,10 @@ impl<T> From<T> for RispExp where T: Into<RispAtom> {
 
 impl From<(&RispExpRef, &RispExpRef)> for RispExp {
     fn from((car, cdr): (&RispExpRef, &RispExpRef)) -> Self {
-        RispExp::Cons{car: car.clone(), cdr: cdr.clone()}
+        RispExp::Cons {
+            car: car.clone(),
+            cdr: cdr.clone(),
+        }
     }
 }
 
@@ -80,47 +92,50 @@ impl RispExp {
     pub fn car(&self) -> anyhow::Result<RispExpRefStrong> {
         match self {
             RispExp::Atom(_) => anyhow::bail!("car of atom"),
-            RispExp::Cons{car, ..} => Ok(car.upgrade().unwrap()),
+            RispExp::Cons { car, .. } => Ok(car.upgrade().unwrap()),
         }
     }
 
     pub fn car_weak(&self) -> anyhow::Result<RispExpRef> {
         match self {
             RispExp::Atom(_) => anyhow::bail!("car of atom"),
-            RispExp::Cons{car, ..} => Ok(car.clone()),
+            RispExp::Cons { car, .. } => Ok(car.clone()),
         }
     }
 
     pub fn car_weak_ref(&self) -> anyhow::Result<&RispExpRef> {
         match self {
             RispExp::Atom(_) => anyhow::bail!("car of atom"),
-            RispExp::Cons{car, ..} => Ok(car),
+            RispExp::Cons { car, .. } => Ok(car),
         }
     }
 
     pub fn cdr(&self) -> anyhow::Result<RispExpRefStrong> {
         match self {
             RispExp::Atom(_) => anyhow::bail!("cdr of atom"),
-            RispExp::Cons{cdr, ..} => Ok(cdr.upgrade().unwrap()),
+            RispExp::Cons { cdr, .. } => Ok(cdr.upgrade().unwrap()),
         }
     }
 
     pub fn cdr_weak(&self) -> anyhow::Result<RispExpRef> {
         match self {
             RispExp::Atom(_) => anyhow::bail!("cdr of atom"),
-            RispExp::Cons{cdr, ..} => Ok(cdr.clone()),
+            RispExp::Cons { cdr, .. } => Ok(cdr.clone()),
         }
     }
 
     pub fn cdr_weak_ref(&self) -> anyhow::Result<&RispExpRef> {
         match self {
             RispExp::Atom(_) => anyhow::bail!("cdr of atom"),
-            RispExp::Cons{cdr, ..} => Ok(cdr),
+            RispExp::Cons { cdr, .. } => Ok(cdr),
         }
     }
 
     pub fn into_iter(&self) -> RispExpIter {
-        RispExpIter{car: self.car_weak().ok(), cdr: self.cdr_weak().ok()}
+        RispExpIter {
+            car: self.car_weak().ok(),
+            cdr: self.cdr_weak().ok(),
+        }
     }
 }
 
@@ -148,7 +163,6 @@ impl Iterator for RispExpIter {
     }
 }
 
-
 fn main() -> anyhow::Result<()> {
     println!("Hello, world!");
 
@@ -170,11 +184,9 @@ fn main() -> anyhow::Result<()> {
     let a2 = a1.borrow().car()?;
     println!("a2: {}", a2.borrow());
 
-
     // method chain pattern
     let a3 = e2.upgrade().unwrap().borrow().car()?.borrow().car()?;
     println!("a3: {}", a3.borrow());
-
 
     // iter
     let f1 = arena.alloc((&c1, &nil).into());

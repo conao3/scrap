@@ -1,4 +1,8 @@
-use std::{rc::{Rc, Weak}, cell::RefCell, fmt::Display};
+use std::{
+    cell::RefCell,
+    fmt::Display,
+    rc::{Rc, Weak},
+};
 
 type RispExpRef = Weak<RefCell<RispExp>>;
 type RispExpRefStrong = Rc<RefCell<RispExp>>;
@@ -47,7 +51,7 @@ impl From<&str> for RispAtom {
 #[derive(Debug)]
 pub enum RispExp {
     Atom(RispAtom),
-    Cons{
+    Cons {
         car: Weak<RefCell<RispExp>>,
         cdr: Weak<RefCell<RispExp>>,
     },
@@ -57,14 +61,22 @@ impl Display for RispExp {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             RispExp::Atom(a) => write!(f, "{}", a),
-            RispExp::Cons{car, cdr} => {
-                write!(f, "({} . {})", car.upgrade().unwrap().borrow(), cdr.upgrade().unwrap().borrow())
+            RispExp::Cons { car, cdr } => {
+                write!(
+                    f,
+                    "({} . {})",
+                    car.upgrade().unwrap().borrow(),
+                    cdr.upgrade().unwrap().borrow()
+                )
             }
         }
     }
 }
 
-impl<T> From<T> for RispExp where T: Into<RispAtom> {
+impl<T> From<T> for RispExp
+where
+    T: Into<RispAtom>,
+{
     fn from(t: T) -> Self {
         RispExp::Atom(t.into())
     }
@@ -72,10 +84,12 @@ impl<T> From<T> for RispExp where T: Into<RispAtom> {
 
 impl From<(&RispExpRef, &RispExpRef)> for RispExp {
     fn from((car, cdr): (&RispExpRef, &RispExpRef)) -> Self {
-        RispExp::Cons{car: car.clone(), cdr: cdr.clone()}
+        RispExp::Cons {
+            car: car.clone(),
+            cdr: cdr.clone(),
+        }
     }
 }
-
 
 fn main() -> anyhow::Result<()> {
     println!("Hello, world!");
@@ -94,7 +108,10 @@ fn main() -> anyhow::Result<()> {
 
     assert_eq!(a.upgrade().unwrap().borrow().to_string(), "(5 . nil)");
     assert_eq!(b.upgrade().unwrap().borrow().to_string(), "(6 . (5 . nil))");
-    assert_eq!(c.upgrade().unwrap().borrow().to_string(), "(10 . (5 . nil))");
+    assert_eq!(
+        c.upgrade().unwrap().borrow().to_string(),
+        "(10 . (5 . nil))"
+    );
 
     // modify atom
     // 新規のRispExp::Atomで上書き
@@ -102,8 +119,14 @@ fn main() -> anyhow::Result<()> {
     *v1_ptr.borrow_mut() = 15.into();
 
     assert_eq!(a.upgrade().unwrap().borrow().to_string(), "(15 . nil)");
-    assert_eq!(b.upgrade().unwrap().borrow().to_string(), "(6 . (15 . nil))");
-    assert_eq!(c.upgrade().unwrap().borrow().to_string(), "(10 . (15 . nil))");
+    assert_eq!(
+        b.upgrade().unwrap().borrow().to_string(),
+        "(6 . (15 . nil))"
+    );
+    assert_eq!(
+        c.upgrade().unwrap().borrow().to_string(),
+        "(10 . (15 . nil))"
+    );
 
     // modify cons
     // 新規のRispExp::Consで上書き
@@ -115,7 +138,10 @@ fn main() -> anyhow::Result<()> {
 
     assert_eq!(a.upgrade().unwrap().borrow().to_string(), "(42 . 43)");
     assert_eq!(b.upgrade().unwrap().borrow().to_string(), "(6 . (42 . 43))");
-    assert_eq!(c.upgrade().unwrap().borrow().to_string(), "(10 . (42 . 43))");
+    assert_eq!(
+        c.upgrade().unwrap().borrow().to_string(),
+        "(10 . (42 . 43))"
+    );
 
     // modify car
     // 既にArenaにあるAtomを指すように変更
